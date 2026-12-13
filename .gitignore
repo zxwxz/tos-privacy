@@ -1,0 +1,7 @@
+dist/
+.openai/
+.env*
+*.srd
+*.sqlite*
+node_modules/
+*.log
