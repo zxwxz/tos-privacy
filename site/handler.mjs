@@ -80,7 +80,6 @@ export default {
    if(post&&p==='/update')return await refresh(db,m,u.searchParams.get('date'),u.searchParams.has('probe'))
    if(post&&p==='/pull'){
     const state=await loadState(db,m)
-    if(!state.bySource)return json({error:'本站使用完整歷史檔'},409)
     if(!state.next)return json({market:m,finished:true})
     return await refresh(db,m,state.next,false)
    }

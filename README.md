@@ -4,7 +4,7 @@
 
 ## 在自己的 ChatGPT 安裝
 
-1. 在 GitHub 點 **Code → Download ZIP**。保留 ZIP 即可，不用另外下載歷史檔。
+1. 點[下載程式 ZIP](https://github.com/zxwxz/tos-privacy/archive/refs/heads/stock-radar.zip)。保留 ZIP 即可，不用另外下載歷史檔。
 2. 開啟網頁版 [ChatGPT](https://chatgpt.com/)，用支援 [Sites](https://help.openai.com/en/articles/20001339-creating-and-using-chatgpt-sites) 的帳號上傳 ZIP，貼上以下指令。
 
 > @Sites 請解壓這份專案，依 INSTALL.md 建立一個僅我可用的私人台美股雷達。保留手機介面，綁定私人 R2，執行測試後發布並給我網址。先確認四市場可取得最近收盤，再往前補歷史。完成逐市場的實際寫入、讀回和重跑驗證後，幫我建立每日收盤更新。尚未通過驗證的部分請明列。
@@ -24,7 +24,7 @@
 
 ## 建置與維護
 
-見 [INSTALL.md](INSTALL.md)。前端在手機執行計算，Worker 處理資料來源與儲存。執行環境需要私有存取控制和 R2，請維持網站僅限擁有者的設定。僅透過 GitHub Pages 提供靜態檔案無法執行更新服務。
+先用新站的專案編號建置，再跑測試。詳見 [INSTALL.md](INSTALL.md)。前端在手機執行計算，Worker 處理資料來源與儲存。執行環境需要私有存取控制和 R2，請維持網站僅限擁有者的設定。僅透過 GitHub Pages 提供靜態檔案無法執行更新服務。
 
 ```sh
 node build.mjs "$PROJECT_ID"

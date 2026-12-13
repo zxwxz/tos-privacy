@@ -71,12 +71,12 @@ const radar=(()=>{
   if(!signal?.aborted&&m===currentMarket)$id('mode-note').textContent=info
   const stats={symbols:covered,bar_records:total,listed_symbols:listed,latest_trade_date:state.last,latest_date:state.last,latest_quote_symbols:most,last_refresh_at:stamp,
    refresh_status:state.days.length?'ok':'seed',freshness:state.last<state.stop?'stale':'fresh',
-   refresh_message:state.bySource?info:(state.days.length?'已從私人站載入增量行情。':'已載入轉移檔。')+' 收盤行情依來源公布進度更新。'}
+   refresh_message:info}
   return {market:m,timeframe:tf,coverage:stats,template:c,results,as_of_used:latest,enabled_count:c.enabled_rules.length,
    min_matches:c.min_matches,matches:results.filter(r=>r.match).length,scope_note:'掛牌 '+listed+' 檔，已有行情 '+covered+' 檔。'}
  }
  async function api(path,opt={}){
-  if(!seedReady)throw Error('請先匯入歷史行情')
+  if(!seedReady)throw Error('正在載入市場設定，請稍後再試')
   const url=new URL(path,location.href),body=opt.body?JSON.parse(opt.body):{}
   const m=body.market||url.searchParams.get('market'),tf=body.timeframe||url.searchParams.get('timeframe')
   if(url.pathname.endsWith('/template')){
@@ -90,16 +90,19 @@ const radar=(()=>{
   const info=await json('/state?market='+m)
   const progress=$id('refresh-text')
   let warning='',n=0
-  for(let t=Date.parse(info.last&&info.last>catalog.markets[m].last?info.last:catalog.markets[m].last)+86400000;t<=Date.parse(info.stop);t+=86400000){
+  const day=86400000, stop=Date.parse(info.stop), base=Date.parse(catalog.markets[m].last)
+  const saved=new Set(info.days)
+  const start=Math.max(base,Math.min(info.last?Date.parse(info.last)+day:base,stop-6*day))
+  for(let t=start;t<=stop;t+=day){
    const d=new Date(t),s=d.toISOString().slice(0,10)
-   if([0,6].includes(d.getUTCDay()))continue
+   if(saved.has(s)||[0,6].includes(d.getUTCDay()))continue
    progress.textContent='正在核對 '+m+' '+s
    const r=await upload('/update?market='+m+'&date='+s)
    if(r.stored)n+=r.count
    if(r.warning)warning=r.warning
   }
   const current=await json('/state?market='+m)
-  progress.textContent=m+' 已存行情截至 '+current.last+'，本次新增 '+n+' 筆。'+warning
+  progress.textContent=m+(current.last?' 已存行情截至 '+current.last:' 尚無收盤行情')+'，本次新增 '+n+' 筆。'+warning
  }
  let pulling=false
  async function fill(m,first=false){

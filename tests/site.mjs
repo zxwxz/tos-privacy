@@ -41,3 +41,27 @@ test('本機模擬行情寫入及重跑去重，不發出外部請求',async()=>
   }finally{global.Date=ActualDate}
  }finally{global.fetch=real}
 })
+test('手機手動更新從空站收盤開始，重跑只補近七日的未存平日',async()=>{
+ const {runInNewContext}=await import('node:vm')
+ const dates=[],saved=[],label={},doc={getElementById:()=>label,body:{classList:{remove(){}}}}
+ let stop='2026-12-11'
+ const route=async path=>{
+  if(path==='/catalog')return call(path)
+  if(path.startsWith('/state?'))return Response.json({days:saved,last:saved.at(-1),stop})
+  assert.ok(path.startsWith('/update?market=TWSE&date='))
+  const day=path.split('=').at(-1)
+  dates.push(day)
+  saved.push(day)
+  saved.sort()
+  return Response.json({stored:true,count:2})
+ }
+ const client=runInNewContext((await (await call('/radar.js')).text())+'\nradar',{fetch:route,document:doc})
+ assert.equal(await client.init(),true)
+ await client.update('TWSE')
+ assert.deepEqual(dates,['2026-12-11'])
+ saved.push('2026-12-15')
+ stop='2026-12-16'
+ await client.update('TWSE')
+ await client.update('TWSE')
+ assert.deepEqual(dates,['2026-12-11','2026-12-14','2026-12-16'])
+})
